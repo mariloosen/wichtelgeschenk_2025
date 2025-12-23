@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Weihnachts-Gutscheine 🎄</title>
+
+<style>
+:root {
+  --bg: #0f172a;
+  --card: #1e293b;
+  --accent: #22c55e;
+  --disabled: #64748b;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+  background: linear-gradient(180deg, #020617, var(--bg));
+  color: white;
+}
+
+header {
+  padding: 20px;
+  text-align: center;
+}
+
+h1 {
+  margin: 0;
+  font-size: 28px;
+}
+
+.category {
+  padding: 16px;
+}
+
+.category h2 {
+  margin-bottom: 10px;
+  color: #38bdf8;
+}
+
+.card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 10px;
+  border-radius: 12px;
+  border: none;
+  font-size: 16px;
+  background: var(--accent);
+  color: black;
+  font-weight: 600;
+}
+
+button:disabled {
+  background: var(--disabled);
+  color: #cbd5f5;
+}
+
+textarea {
+  width: 100%;
+  border-radius: 12px;
+  padding: 10px;
+  margin-top: 10px;
+  border: none;
+  resize: none;
+}
+
+footer {
+  position: sticky;
+  bottom: 0;
+  background: rgba(2,6,23,0.9);
+  padding: 12px;
+  text-align: center;
+  font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🎁 Papas Gutscheine 🎁</h1>
+</header>
+
+<div class="category">
+  <h2>🏠 Haushalt</h2>
+
+  <div class="card" data-id="waesche">
+    Wäsche falten
+    <button>Einlösen</button>
+  </div>
+
+  <div class="card" data-id="mama">
+    Mama sagt, Maria macht
+    <button>Einlösen</button>
+  </div>
+
+  <div class="card" data-id="osemki">
+    Osemki übernehmen
+    <button>Einlösen</button>
+  </div>
+</div>
+
+<div class="category">
+  <h2>🎉 Sonstige</h2>
+
+  <div class="card" data-id="grill">
+    Grill-Hilfe-Schein
+    <button>Einlösen</button>
+  </div>
+
+  <div class="card" data-id="chor">
+    Chorpodest-Mithelfer-Maria
+    <button>Einlösen</button>
+  </div>
+
+  <div class="card" data-id="auto">
+    Lange Autofahrt übernehmen
+    <button>Einlösen</button>
+  </div>
+
+  <div class="card" data-id="joker">
+    1× Free Joker (unter Absprache)
+    <textarea placeholder="Dein Wunsch..."></textarea>
+    <button>Anfrage senden</button>
+  </div>
+</div>
+
+<footer>
+  ⏳ <span id="weihnachten"></span>
+</footer>
+
+<script>
+const ONE_MONTH = 30 * 24 * 60 * 60 * 1000;
+
+// Normale Gutscheine
+document.querySelectorAll(".card").forEach(card => {
+  const id = card.dataset.id;
+  if(id === "joker") return; // Joker separat behandeln
+
+  const button = card.querySelector("button");
+  const lastUsed = localStorage.getItem(id);
+
+  function updateButton() {
+    if (!lastUsed) return;
+    const diff = Date.now() - lastUsed;
+    if (diff < ONE_MONTH) {
+      const days = Math.ceil((ONE_MONTH - diff) / (1000*60*60*24));
+      button.disabled = true;
+      button.textContent = `Wieder in ${days} Tagen`;
+    }
+  }
+  updateButton();
+
+  button.addEventListener("click", () => {
+    localStorage.setItem(id, Date.now());
+    updateButton();
+  });
+});
+
+// Joker-Gutschein
+const jokerCard = document.querySelector('.card[data-id="joker"]');
+const jokerButton = jokerCard.querySelector('button');
+const jokerTextarea = jokerCard.querySelector('textarea');
+
+if (localStorage.getItem('joker')) {
+  jokerTextarea.disabled = true;
+  jokerButton.disabled = true;
+  jokerButton.textContent = "Anfrage bereits gesendet";
+}
+
+jokerButton.addEventListener('click', () => {
+  if (localStorage.getItem('joker')) return;
+
+  const text = jokerTextarea.value.trim();
+  if (!text) return alert("Bitte Wunsch eingeben ❤️");
+
+  const mail = `mailto:maria.loosen@gmail.com?subject=Joker Gutschein Anfrage&body=${encodeURIComponent(text)}`;
+  window.location.href = mail;
+
+  jokerTextarea.disabled = true;
+  jokerButton.disabled = true;
+  jokerButton.textContent = "Anfrage gesendet";
+
+  localStorage.setItem('joker', 'sent');
+});
+
+// Weihnachts-Countdown
+function updateChristmas() {
+  const now = new Date();
+  let year = now.getFullYear();
+  let christmas = new Date(year, 11, 25, 0,0,0);
+  if (now >= christmas) christmas = new Date(year + 1, 11, 25, 0,0,0);
+
+  const diff = christmas - now;
+  const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
+  document.getElementById("weihnachten").textContent = days + " Tage bis zum nächsten Weihnachten 🎄";
+}
+updateChristmas();
+setInterval(updateChristmas, 60000);
+</script>
+
+</body>
+</html>
